@@ -1,5 +1,5 @@
 /**
- * WebHID driver compatibility bridge for the 12-key + 2-knob Macro Pad.
+ * WebHID driver compatibility bridge for the 12-key + 2/3-knob Macro Pad.
  * Re-exports clean modular definitions from `src/protocol/` and `src/config/`.
  */
 

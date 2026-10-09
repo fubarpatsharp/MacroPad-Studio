@@ -107,6 +107,37 @@ export async function flashDevice(transport, config, onProgress = () => {}) {
 }
 
 /**
+ * Read back from hardware and verify that wire bindings match config.
+ * @returns {Promise<{ ok: boolean, mismatches: Array<{ layer: number, control: string, expected: string, actual: string }> }>}
+ */
+export async function verifyFlash(transport, config) {
+  const mismatches = [];
+  const readBack = await readDevice(transport);
+
+  for (let l = 1; l <= LAYER_COUNT; l += 1) {
+    const layer = config.layers?.[l] || {};
+    const readLayer = readBack[l] || {};
+
+    for (const [name] of Object.entries(BUTTON_IDS)) {
+      const expWire = bindingToWire(layer[name]);
+      const actBinding = readLayer[name];
+      const actWire = bindingToWire(actBinding);
+
+      if (JSON.stringify(expWire) !== JSON.stringify(actWire)) {
+        mismatches.push({
+          layer: l,
+          control: name,
+          expected: String(layer[name] ?? 'none'),
+          actual: String(actBinding ?? 'none'),
+        });
+      }
+    }
+  }
+
+  return { ok: mismatches.length === 0, mismatches };
+}
+
+/**
  * Read memory across all 3 layers from hardware.
  *
  * @param {import('./hid-device.js').MacroPadHid} transport

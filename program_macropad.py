@@ -991,7 +991,7 @@ def verify_config(dev: MacroPadDevice, config):
 # --- Default Config Template ---
 
 DEFAULT_CONFIG = {
-    "_comment": "12-key + 2-knob configuration file. Supports keys, combos, strings, media, and mouse actions.",
+    "_comment": "12-key + 3-knob configuration file (also compatible with 2-knob models). Supports keys, combos, strings, media, and mouse actions.",
     "layers": {
         "1": {
             "led": {"color": "red", "effect": "static"},
@@ -1001,25 +1001,30 @@ DEFAULT_CONFIG = {
             "key7": "g", "key8": "h", "key9": "i",
             "key10": "j", "key11": "k", "key12": "l",
             "knob1_left": "pagedown", "knob1_press": "space", "knob1_right": "pageup",
-            "knob2_left": "left", "knob2_press": "enter", "knob2_right": "right"
+            "knob2_left": "left", "knob2_press": "enter", "knob2_right": "right",
+            "knob3_left": "wheel_down", "knob3_press": "ctrl+0", "knob3_right": "wheel_up"
         },
         "2": {
             "led": {"color": "blue", "effect": "wave"},
+            "delay": 40,
             "key1": "f1", "key2": "f2", "key3": "f3",
             "key4": "f4", "key5": "f5", "key6": "f6",
             "key7": "f7", "key8": "f8", "key9": "f9",
             "key10": "f10", "key11": "f11", "key12": "f12",
             "knob1_left": "volume_down", "knob1_press": "mute", "knob1_right": "volume_up",
-            "knob2_left": "wheel_down", "knob2_press": "mclick", "knob2_right": "wheel_up"
+            "knob2_left": "wheel_down", "knob2_press": "mclick", "knob2_right": "wheel_up",
+            "knob3_left": "wheel_down", "knob3_press": "ctrl+0", "knob3_right": "wheel_up"
         },
         "3": {
             "led": {"color": "green", "effect": "static"},
+            "delay": 40,
             "key1": "play_pause", "key2": "next_track", "key3": "prev_track",
             "key4": "f16", "key5": "f17", "key6": "f18",
             "key7": "f19", "key8": "f20", "key9": "f21",
             "key10": "f22", "key11": "f23", "key12": "f24",
             "knob1_left": "volume_down", "knob1_press": "mute", "knob1_right": "volume_up",
-            "knob2_left": "left", "knob2_press": "enter", "knob2_right": "right"
+            "knob2_left": "left", "knob2_press": "enter", "knob2_right": "right",
+            "knob3_left": "wheel_down", "knob3_press": "ctrl+0", "knob3_right": "wheel_up"
         }
     }
 }

@@ -1,0 +1,21 @@
+{
+  "name": "macropad-studio",
+  "version": "1.0.0",
+  "description": "Cross-platform configurator and WebHID studio for 12-key + 2/3-knob USB macro pads",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test web/tests/studio.test.js",
+    "validate:config": "python program_macropad.py --validate",
+    "serve": "python web_ui.py"
+  },
+  "keywords": [
+    "macropad",
+    "webhid",
+    "ch552",
+    "keypad",
+    "usb-hid"
+  ],
+  "author": "fubarpatsharp",
+  "license": "MIT"
+}
