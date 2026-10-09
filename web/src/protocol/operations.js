@@ -12,17 +12,60 @@ import { formatControlTitle, isControlName } from '../config/controls.js';
 import { layerDelay } from '../core/config-model.js';
 
 /**
+ * Validate and compile the entire configuration into a flash plan.
+ * Throws an aggregate Error if any control fails encoding, ensuring
+ * no partial writes occur on hardware.
+ *
+ * @param {object} config
+ * @returns {Array<{ type: string, layer: number, buttonId?: number, name?: string, wire?: object, delay?: number, lightingWire?: object }>}
+ */
+export function planFlash(config) {
+  const plan = [];
+  const errors = [];
+
+  for (let l = 1; l <= LAYER_COUNT; l += 1) {
+    const layer = config.layers?.[l] || {};
+
+    for (const [name, buttonId] of Object.entries(BUTTON_IDS)) {
+      try {
+        const wire = bindingToWire(layer[name]);
+        plan.push({ type: 'button', layer: l, buttonId, name, wire });
+      } catch (err) {
+        errors.push(`Layer ${l} ${formatControlTitle(name)}: ${err.message}`);
+      }
+    }
+
+    const delay = layerDelay(layer);
+    plan.push({ type: 'delay', layer: l, delay });
+
+    try {
+      const lightingWire = lightingToWire(layer);
+      plan.push({ type: 'lighting', layer: l, lightingWire });
+    } catch (err) {
+      errors.push(`Layer ${l} Lighting: ${err.message}`);
+    }
+  }
+
+  if (errors.length > 0) {
+    throw new Error(`Flash validation failed:\n• ${errors.join('\n• ')}`);
+  }
+
+  return plan;
+}
+
+/**
  * Flash the entire configuration (all layers, delays, and lighting) to the pad
- * and commit to EEPROM.
+ * and commit to EEPROM. Pre-validates everything first so no partial writes occur.
  *
  * @param {import('./hid-device.js').MacroPadHid} transport
  * @param {object} config
  * @param {(progress: { current: number, total: number, percent: number, stage: string, detail?: string }) => void} [onProgress]
  */
 export async function flashDevice(transport, config, onProgress = () => {}) {
-  const totalControls = LAYER_COUNT * Object.keys(BUTTON_IDS).length;
-  // totalSteps: writing each button across all layers + delay + leds + save
-  const totalSteps = totalControls + LAYER_COUNT * 2 + 1;
+  // Pre-validate all layers and controls before issuing any hardware writes
+  const plan = planFlash(config);
+
+  const totalSteps = plan.length + 1;
   let currentStep = 0;
 
   const report = (stage, detail) => {
@@ -31,23 +74,17 @@ export async function flashDevice(transport, config, onProgress = () => {}) {
     onProgress({ current: currentStep, total: totalSteps, percent, stage, detail });
   };
 
-  for (let l = 1; l <= LAYER_COUNT; l += 1) {
-    const layer = config.layers?.[l] || {};
-
-    for (const [name, buttonId] of Object.entries(BUTTON_IDS)) {
-      const binding = layer[name];
-      const wire = bindingToWire(binding);
-      await transport.writeButton(buttonId, l, wire);
-      report(`Writing Layer ${l}`, `${formatControlTitle(name)}`);
+  for (const step of plan) {
+    if (step.type === 'button') {
+      await transport.writeButton(step.buttonId, step.layer, step.wire);
+      report(`Writing Layer ${step.layer}`, `${formatControlTitle(step.name)}`);
+    } else if (step.type === 'delay') {
+      await transport.writeMacroDelay(step.layer, step.delay);
+      report(`Writing Layer ${step.layer}`, 'Inter-key delay');
+    } else if (step.type === 'lighting') {
+      await transport.writeLayerLeds(step.layer, step.lightingWire);
+      report(`Writing Layer ${step.layer}`, 'LED lighting & effect');
     }
-
-    const delay = layerDelay(layer);
-    await transport.writeMacroDelay(l, delay);
-    report(`Writing Layer ${l}`, 'Inter-key delay');
-
-    const lightingWire = lightingToWire(layer);
-    await transport.writeLayerLeds(l, lightingWire);
-    report(`Writing Layer ${l}`, 'LED lighting & effect');
   }
 
   onProgress({

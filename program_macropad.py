@@ -249,26 +249,40 @@ class PyUsbDevice(MacroPadDevice):
             pass
 
 
+class DeviceNotFoundError(Exception):
+    """Raised when the macro pad device cannot be found or opened."""
+    pass
+
+
 def open_device() -> MacroPadDevice:
     """
     Find and open the macro pad.
     Tries HIDAPI first (native & driverless on Windows/macOS/Linux),
     then falls back to PyUSB.
     """
+    hid_err = None
     # 1. Try HIDAPI (driverless)
     try:
         import hid
-        for d in hid.enumerate(VENDOR_ID, PRODUCT_ID):
-            # Target vendor-defined interface (interface 0 or usage_page 0xFF00)
-            if d.get("interface_number") == 0 or d.get("usage_page") == 0xFF00:
-                h = hid.device()
-                h.open_path(d["path"])
-                print(f"  Connected via HIDAPI ({d.get('product_string', 'MacroPad')})")
-                return HidApiDevice(h)
-    except (ImportError, Exception):
+        devices = list(hid.enumerate(VENDOR_ID, PRODUCT_ID))
+        # Prioritize vendor-defined interface (usage_page 0xFF00) over standard keyboard (interface 0)
+        devices.sort(key=lambda d: 0 if d.get("usage_page") == 0xFF00 else (1 if d.get("interface_number") == 0 else 2))
+        for d in devices:
+            if d.get("usage_page") == 0xFF00 or d.get("interface_number") == 0 or not devices:
+                try:
+                    h = hid.device()
+                    h.open_path(d["path"])
+                    print(f"  Connected via HIDAPI ({d.get('product_string', 'MacroPad')})")
+                    return HidApiDevice(h)
+                except Exception as err:
+                    hid_err = err
+    except ImportError:
         pass
+    except Exception as err:
+        hid_err = err
 
     # 2. Try PyUSB as fallback
+    pyusb_err = None
     try:
         import usb.core
         import usb.util
@@ -302,20 +316,28 @@ def open_device() -> MacroPadDevice:
             if ep_out:
                 print(f"  Connected via PyUSB (OUT: 0x{ep_out.bEndpointAddress:02x})")
                 return PyUsbDevice(dev, ep_out, ep_in)
-    except (ImportError, Exception):
+    except ImportError:
         pass
+    except Exception as err:
+        pyusb_err = err
 
     # Failure guidance
-    print(f"\nError: Device {VENDOR_ID:04x}:{PRODUCT_ID:04x} not found or accessible.", file=sys.stderr)
+    msg_lines = [f"Device {VENDOR_ID:04x}:{PRODUCT_ID:04x} not found or accessible."]
+    if hid_err:
+        msg_lines.append(f"  (HIDAPI attempt note: {hid_err})")
+    if pyusb_err:
+        msg_lines.append(f"  (PyUSB attempt note: {pyusb_err})")
     if sys.platform == "win32":
-        print("  Windows setup: Run 'pip install hidapi' (no extra drivers needed).", file=sys.stderr)
+        msg_lines.append("  Windows setup: Run 'pip install hidapi' (no extra drivers needed).")
     elif sys.platform == "darwin":
-        print("  macOS setup: Run 'pip install hidapi'.", file=sys.stderr)
+        msg_lines.append("  macOS setup: Run 'pip install hidapi'.")
     else:
-        print("  Linux setup: Run 'pip install hidapi' and set udev rule:", file=sys.stderr)
-        print("    echo 'SUBSYSTEM==\"hidraw\", ATTRS{idVendor}==\"1189\", ATTRS{idProduct}==\"8840\", MODE=\"0666\"' | sudo tee /etc/udev/rules.d/99-macropad.rules", file=sys.stderr)
-        print("    sudo udevadm control --reload-rules && sudo udevadm trigger", file=sys.stderr)
-    sys.exit(1)
+        msg_lines.extend([
+            "  Linux setup: Run 'pip install hidapi' and set udev rule:",
+            '    echo \'SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1189", ATTRS{idProduct}=="8840", MODE="0666"\' | sudo tee /etc/udev/rules.d/99-macropad.rules',
+            "    sudo udevadm control --reload-rules && sudo udevadm trigger",
+        ])
+    raise DeviceNotFoundError("\n".join(msg_lines))
 
 
 # --- Configuration Parsing ---
@@ -412,12 +434,13 @@ def _parse_single_key(value):
         if last in MODIFIER:
             mod_val |= MODIFIER[last]
             return ("none", mod_val)
+        _keycode(last)
         return (last, mod_val)
 
     val_lower = value.lower().strip()
     if val_lower in MODIFIER:
         return ("none", MODIFIER[val_lower])
-
+    _keycode(val_lower)
     return (val_lower, 0)
 
 
@@ -434,7 +457,7 @@ def _string_to_macro(text: str):
         elif ch in KEY:
             keystrokes.append((ch, 0))
         else:
-            keystrokes.append((ch, 0))
+            raise ValueError(f"Character {ch!r} in string macro cannot be mapped to USB keycode")
     return keystrokes
 
 
@@ -544,12 +567,31 @@ def load_config(path):
                 continue
 
             btn_id = BUTTON_NAMES[btn_lower]
-            parsed = parse_binding(val)
+            try:
+                parsed = parse_binding(val)
+                validate_binding(parsed, btn_name=btn_name)
+            except Exception as e:
+                raise ValueError(f"Layer {layer_num} button '{btn_name}': {e}") from e
             layer_bindings.append((btn_id, parsed))
 
         bindings[layer_num] = layer_bindings
 
     return bindings, leds, delays
+
+
+def validate_binding(parsed, btn_name=""):
+    """Pre-validate binding keys, modifiers, and macro limits before flashing."""
+    mode, payload_data = parsed
+    if mode == MODE_KEYBOARD:
+        keys = payload_data or [("none", 0)]
+        if len(keys) > MAX_MACRO_KEYS:
+            name_str = f"Button '{btn_name}' " if btn_name else ""
+            raise ValueError(f"{name_str}macro length ({len(keys)}) exceeds max limit of {MAX_MACRO_KEYS} keys.")
+        for item in keys:
+            if isinstance(item, tuple) and len(item) == 2:
+                k, m = item
+                _modifier(m)
+                _keycode(k)
 
 
 # --- Packet Serialization & USB Protocols ---
@@ -1034,8 +1076,32 @@ Examples:
                 print(f"    {b_name} -> {format_binding_desc(parsed)}")
         return
 
+    # Default action: Program from config - validate and load config before connecting
+    if not (args.read or args.export or args.led):
+        if not os.path.exists(args.config):
+            print(f"  Config '{args.config}' not found. Generating default...")
+            generate_config(args.config)
+            print(f"  Edit '{args.config}' and run again.")
+            return
+
+        print(f"  Loading config from '{args.config}'...")
+        try:
+            config, leds, delays = load_config(args.config)
+        except Exception as e:
+            print(f"\nError: Invalid configuration in '{args.config}':\n  {e}", file=sys.stderr)
+            sys.exit(1)
+
+        if not config:
+            print("  No valid layer bindings found.", file=sys.stderr)
+            sys.exit(1)
+
     # Actions that require physical device connection
-    dev = open_device()
+    try:
+        dev = open_device()
+    except DeviceNotFoundError as e:
+        print(f"\nError: {e}", file=sys.stderr)
+        sys.exit(1)
+
     try:
         if args.read:
             print_device_config(dev)
@@ -1055,19 +1121,7 @@ Examples:
             print("  Done.")
             return
 
-        # Default action: Program from config
-        if not os.path.exists(args.config):
-            print(f"  Config '{args.config}' not found. Generating default...")
-            generate_config(args.config)
-            print(f"  Edit '{args.config}' and run again.")
-            return
-
-        print(f"  Loading config from '{args.config}'...")
-        config, leds, delays = load_config(args.config)
-        if not config:
-            print("  No valid layer bindings found.", file=sys.stderr)
-            sys.exit(1)
-
+        # Execute programming from pre-loaded and validated config
         program_from_config(dev, config, leds=leds, delays=delays)
         save_to_board(dev)
         verify_config(dev, config)
