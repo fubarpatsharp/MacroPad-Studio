@@ -2,7 +2,7 @@
 <html lang="en" class="h-full">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
   <!-- Primary SEO Meta Tags -->
   <title>MacroPad Studio • Driverless USB Keypad Configurator (1189:8840)</title>
@@ -12,11 +12,15 @@
   <meta name="author" content="fubarpatsharp (Ruslan Parkhomenko)">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#f2f4f7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="MacroPad Studio">
 
-  <!-- Favicon & Apple Touch Icon -->
+  <!-- Favicon, Manifest & Apple Touch Icon -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="alternate icon" href="favicon.svg">
-  <link rel="apple-touch-icon" href="favicon.svg">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
@@ -74,36 +78,36 @@
   <header class="h-16 w-full bg-white/75 backdrop-blur-xl border-b border-black/[0.06] px-6 sm:px-8 flex items-center justify-between flex-shrink-0 z-30">
     
     <!-- Left: App Brand, Creator Credit & WebHID Connect -->
-    <div class="flex items-center space-x-4">
-      <div class="flex items-center space-x-3">
-        <div class="w-8 h-8 rounded-full bg-gradient-to-b from-[#0071e3] to-[#005bb5] p-0.5 shadow-sm flex items-center justify-center">
+    <div class="flex items-center space-x-2 sm:space-x-4">
+      <div class="flex items-center space-x-2.5 sm:space-x-3">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-b from-[#0071e3] to-[#005bb5] p-0.5 shadow-sm flex items-center justify-center flex-shrink-0">
           <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
           </svg>
         </div>
         <div class="flex flex-col">
-          <span class="font-bold text-base tracking-tight text-[#1d1d1f] leading-none">MacroPad Studio</span>
-          <span class="text-[10px] font-semibold text-[#86868b] mt-0.5">by <a href="https://github.com/fubarpatsharp" target="_blank" rel="noopener noreferrer" class="hover:text-[#0071e3] transition">fubarpatsharp</a> (Ruslan Parkhomenko)</span>
+          <span class="font-bold text-sm sm:text-base tracking-tight text-[#1d1d1f] leading-none whitespace-nowrap">MacroPad Studio</span>
+          <span class="text-[10px] font-semibold text-[#86868b] mt-0.5 hidden sm:inline">by <a href="https://github.com/fubarpatsharp" target="_blank" rel="noopener noreferrer" class="hover:text-[#0071e3] transition">fubarpatsharp</a> (Ruslan Parkhomenko)</span>
         </div>
       </div>
 
       <!-- WebHID Device Selector / Connect Button -->
-      <button id="btn-connect" type="button" title="Connect directly to hardware via WebHID" class="flex items-center space-x-2.5 bg-black/[0.04] hover:bg-black/[0.08] px-4 py-2 rounded-full border border-black/[0.06] text-xs font-semibold text-[#1d1d1f] transition active:scale-95">
+      <button id="btn-connect" type="button" title="Connect directly to hardware via WebHID" class="flex items-center space-x-2 bg-black/[0.04] hover:bg-black/[0.08] px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border border-black/[0.06] text-xs font-semibold text-[#1d1d1f] transition active:scale-95 flex-shrink-0">
         <span id="device-status-dot" class="w-2 h-2 rounded-full bg-zinc-400"></span>
-        <span id="device-pill-name">Connect USB (1189:8840)</span>
+        <span id="device-pill-name">Connect USB</span>
         <svg class="w-3.5 h-3.5 text-[#86868b]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/></svg>
       </button>
     </div>
 
     <!-- Right: Header Utility Controls -->
-    <div class="flex items-center space-x-2.5">
-      <button id="btn-import-json" type="button" title="Import JSON layout file" class="flex items-center space-x-2 px-4 py-2 rounded-full border border-black/[0.08] hover:bg-black/[0.04] text-[#48484a] text-xs font-semibold transition active:scale-95">
+    <div class="flex items-center space-x-1.5 sm:space-x-2.5">
+      <button id="btn-import-json" type="button" title="Import JSON layout file" class="flex items-center space-x-1 sm:space-x-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border border-black/[0.08] hover:bg-black/[0.04] text-[#48484a] text-xs font-semibold transition active:scale-95">
         <svg class="w-3.5 h-3.5 text-[#86868b]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-        <span>Import</span>
+        <span class="hidden xs:inline">Import</span>
       </button>
-      <button id="btn-export-json" type="button" title="Export JSON layout file" class="flex items-center space-x-2 px-4 py-2 rounded-full border border-black/[0.08] hover:bg-black/[0.04] text-[#48484a] text-xs font-semibold transition active:scale-95">
+      <button id="btn-export-json" type="button" title="Export JSON layout file" class="flex items-center space-x-1 sm:space-x-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border border-black/[0.08] hover:bg-black/[0.04] text-[#48484a] text-xs font-semibold transition active:scale-95">
         <svg class="w-3.5 h-3.5 text-[#86868b]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-        <span>Export</span>
+        <span class="hidden xs:inline">Export</span>
       </button>
       <input type="file" id="file-import" accept=".json" class="hidden">
     </div>
@@ -118,7 +122,7 @@
   <!-- Browser WebHID Support Warning Banner -->
   <div id="webhid-warning" class="hidden bg-amber-500/10 border-b border-amber-500/20 px-6 py-2 text-xs text-amber-900 flex items-center space-x-2 flex-shrink-0">
     <svg class="w-4 h-4 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-    <span>WebHID is available in Chrome, Edge, and Brave. You can still design, simulate, and export layouts offline.</span>
+    <span>WebHID is available in Chromium desktop browsers (Chrome, Edge, Brave, Opera). On mobile, you can design, preview, and share configurations.</span>
   </div>
 
   <!-- ========================================== -->
@@ -129,7 +133,7 @@
     <!-- ======================================== -->
     <!-- Left Pane: Virtual Hardware Studio       -->
     <!-- ======================================== -->
-    <section class="lg:col-span-5 2xl:col-span-6 p-6 lg:p-12 flex flex-col items-center justify-center overflow-y-auto relative border-b lg:border-b-0 lg:border-r border-black/[0.06]">
+    <section class="lg:col-span-5 2xl:col-span-6 p-4 sm:p-6 lg:p-12 flex flex-col items-center justify-center overflow-y-auto relative border-b lg:border-b-0 lg:border-r border-black/[0.06] chassis-stage-section">
       
       <!-- Exact L-Shaped / Boot-Shaped Hardware Chassis -->
       <div class="macropad-boot-chassis my-auto transition-transform">
@@ -138,7 +142,7 @@
         <div id="scan-beam" class="scan-beam hidden"></div>
 
         <!-- Upper Section: 12 Keycaps in 3 Columns x 4 Rows -->
-        <div class="aluminum-unibody chassis-key-section">
+        <div class="aluminum-unibody chassis-key-section p-6">
           <!-- Hex Screws -->
           <div class="chassis-screw screw-top-left"></div>
           <div class="chassis-screw screw-top-right"></div>
@@ -153,7 +157,7 @@
         <div class="chassis-instep-fillet"></div>
 
         <!-- Lower Section: Extended Base with 3 Knobs (Lobe + Base) -->
-        <div class="aluminum-unibody chassis-base-section">
+        <div class="aluminum-unibody chassis-base-section p-6">
           <!-- Screws -->
           <div class="chassis-screw screw-mid-lobe"></div>
           <div class="chassis-screw screw-bottom-lobe"></div>
@@ -234,13 +238,20 @@
     <!-- ======================================== -->
     <!-- Right Pane: macOS Control Inspector      -->
     <!-- ======================================== -->
-    <main class="lg:col-span-7 2xl:col-span-6 p-6 lg:p-10 overflow-y-auto space-y-6">
+    <main id="inspector-main" class="macos-card lg:col-span-7 2xl:col-span-6 p-4 sm:p-6 lg:p-8 overflow-y-auto space-y-6 inspector-sheet">
       
-      <!-- Inspector Header Card -->
-      <div class="macos-card rounded-3xl p-6 sm:p-8 space-y-6">
+      <!-- Mobile Bottom Sheet Handle & Toggle Header -->
+      <div id="sheet-header-bar" class="sheet-header sm:hidden flex items-center justify-between pb-2 border-b border-black/[0.06] cursor-grab active:cursor-grabbing">
+        <div class="sheet-drag-handle flex-1 flex justify-center py-1">
+          <div class="w-12 h-1.5 rounded-full bg-zinc-300"></div>
+        </div>
+        <button id="sheet-toggle-btn" type="button" aria-label="Toggle inspector view" class="p-1 rounded-full text-[#86868b] hover:bg-black/[0.05] transition">
+          <svg id="sheet-chevron-icon" class="w-5 h-5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
+        </button>
+      </div>
         
         <!-- Live Physical Key Tracking HUD -->
-        <div class="flex items-center justify-between p-4 rounded-2xl bg-black/[0.03]">
+        <div class="flex items-center justify-between pb-4 border-b border-black/[0.06]">
           <div class="flex items-center space-x-3">
             <span id="live-event-badge" class="w-2.5 h-2.5 rounded-full bg-emerald-500 live-indicator"></span>
             <span id="live-event-text" class="text-sm font-medium text-[#48484a]">Tracking active &bull; Tap key or turn knob</span>
@@ -291,7 +302,7 @@
         <!-- ==================================== -->
         <div id="panel-macro" class="space-y-5">
           <!-- Interactive "Press to Record" Keystroke Capture -->
-          <div class="py-3 px-4 rounded-2xl bg-blue-50/70 space-y-2">
+          <div class="space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-sm font-semibold text-[#0071e3] flex items-center space-x-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/></svg>
@@ -299,7 +310,7 @@
               </span>
               <span class="text-xs text-blue-600 font-semibold">Live Capture</span>
             </div>
-            <input type="text" id="live-record-input" placeholder="Click here and press shortcut (e.g. ⌘C, ⌥Space)..." readonly class="w-full text-sm font-semibold px-4 py-2.5 rounded-full border border-blue-200 bg-white text-[#1d1d1f] placeholder-blue-400 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer text-center shadow-sm">
+            <input type="text" id="live-record-input" placeholder="Click here and press shortcut (e.g. ⌘C, ⌥Space)..." readonly class="w-full text-sm font-semibold px-4 py-2.5 rounded-full border border-black/[0.08] bg-black/[0.02] text-[#1d1d1f] placeholder-zinc-400 outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer text-center">
           </div>
 
           <!-- Keystrokes List Header -->
@@ -407,7 +418,7 @@
         <!-- ==================================== -->
         <!-- Tab 4: Disabled Panel                -->
         <!-- ==================================== -->
-        <div id="panel-disabled" class="hidden p-8 rounded-2xl bg-black/[0.03] text-center space-y-2">
+        <div id="panel-disabled" class="hidden py-8 text-center space-y-2">
           <div class="w-12 h-12 mx-auto rounded-full bg-black/[0.05] flex items-center justify-center text-[#86868b] font-bold text-lg">&#8856;</div>
           <h2 class="text-base font-bold text-[#1d1d1f]">Control is Disabled</h2>
           <p class="text-xs text-[#86868b] max-w-sm mx-auto">This control slot is cleared to (0x00, 0x00) upon flashing to onboard flash memory.</p>
@@ -445,8 +456,6 @@
             <button type="button" data-color="purple" aria-label="Purple LED" class="color-swatch h-8 rounded-full bg-[#bf5af2] text-white flex items-center justify-center transition shadow-sm"></button>
           </div>
         </div>
-
-      </div>
 
     </main>
 

@@ -270,7 +270,7 @@ export class InspectorView {
 
     steps.forEach((stepStr, index) => {
       const row = document.createElement('div');
-      row.className = 'flex items-center space-x-2 p-2 bg-black/[0.02] border border-black/[0.06] rounded-2xl';
+      row.className = 'keystroke-row flex items-center space-x-2 p-2 bg-black/[0.02] border border-black/[0.06] rounded-2xl';
 
       const parsed = parseCombo(stepStr);
       const activeMods = new Set(parsed.modifiers);
@@ -296,8 +296,8 @@ export class InspectorView {
       `).join('');
 
       row.innerHTML = `
-        <span class="text-xs font-bold text-[#86868b] w-5 text-center">${index + 1}</span>
-        <div class="flex items-center space-x-1">
+        <span class="step-num text-xs font-bold text-[#86868b] w-5 text-center">${index + 1}</span>
+        <div class="step-mod-group flex items-center space-x-1">
           ${modButtons}
         </div>
         <select data-step="${index}" aria-label="Key for step ${index + 1}" class="step-key-select macos-select flex-1 text-xs py-1.5 font-semibold text-[#1d1d1f] outline-none cursor-pointer">

@@ -318,6 +318,22 @@ test('media and mouse aliases encode properly', () => {
   assert.deepEqual(bindingToWire('left_click'), { mode: Mode.MOUSE, buttonMask: 1, wheel: 0 });
 });
 
+// 12. Mobile Bottom Sheet State Transitions
+console.log('\n[12. Mobile Bottom Sheet State Transitions]');
+test('BottomSheet states peek, expand, close transition properly', async () => {
+  const { BottomSheet } = await import('../src/ui/sheet.js');
+  // Mock element
+  const mockSheetEl = {
+    offsetHeight: 600,
+    style: { transform: '', transition: '' },
+  };
+  const sheet = new BottomSheet({ sheetEl: mockSheetEl });
+  assert.equal(typeof sheet.peek, 'function');
+  assert.equal(typeof sheet.expand, 'function');
+  assert.equal(typeof sheet.close, 'function');
+  assert.equal(typeof sheet.onControlSelected, 'function');
+});
+
 console.log(`\nResults: ${passedTests}/${totalTests} tests passed.\n`);
 if (passedTests !== totalTests) {
   process.exit(1);

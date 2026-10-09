@@ -15,6 +15,7 @@ import { FloatingBarView } from './floating-bar.js';
 import { HeaderView } from './header.js';
 import { StudioHud } from './hud.js';
 import { InspectorView } from './inspector.js';
+import { BottomSheet } from './sheet.js';
 
 export class AppController {
   #store;
@@ -26,6 +27,7 @@ export class AppController {
   #floatingBar;
   #header;
   #flashOverlay;
+  #sheet;
 
   constructor() {
     const studio = createStudio();
@@ -38,22 +40,31 @@ export class AppController {
     this.#flashOverlay = new FlashOverlay();
 
     this.#chassis = new ChassisView({
-      onSelectControl: (control) => this.#actions.selectControl(control),
+      onSelectControl: (control) => {
+        this.#actions.selectControl(control);
+        this.#sheet?.onControlSelected();
+      },
     });
 
     this.#inspector = new InspectorView(this.#actions, this.#hud);
-
-    this.#floatingBar = new FloatingBarView({
-      actions: this.#actions,
-      onRead: () => this.handleReadDevice(),
-      onFlash: () => this.handleFlashDevice(),
-    });
 
     this.#header = new HeaderView({
       actions: this.#actions,
       hud: this.#hud,
       onConnect: () => this.handleConnect(),
     });
+
+    this.#floatingBar = new FloatingBarView({
+      actions: this.#actions,
+      onRead: () => this.handleReadDevice(),
+      onFlash: () => this.handleFlashDevice(),
+      onShare: () => this.#header.exportConfig(true),
+    });
+
+    const inspectorMain = document.getElementById('inspector-main');
+    if (inspectorMain) {
+      this.#sheet = new BottomSheet({ sheetEl: inspectorMain });
+    }
 
     this.#setupStoreSubscription();
     this.#setupPhysicalTracking();
@@ -64,6 +75,15 @@ export class AppController {
     this.#renderAll();
     this.#checkWebHidSupport();
     this.#autoDiscoverDevice();
+    this.#registerServiceWorker();
+  }
+
+  #registerServiceWorker() {
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
   }
 
   #setupStoreSubscription() {
@@ -174,8 +194,12 @@ export class AppController {
       this.#onHardwareInput(action, action === 'wheel_up' ? 'Scroll Up' : 'Scroll Down');
     }, { passive: true });
 
-    window.addEventListener('mousedown', (e) => {
-      if (e.target.closest('button, input, select, textarea, .keycap-item, .knob-container')) {
+    window.addEventListener('pointerdown', (e) => {
+      // Ignore touch and pen taps to prevent false mouse button clicks on mobile
+      if (e.pointerType && e.pointerType !== 'mouse') {
+        return;
+      }
+      if (e.target.closest('button, input, select, textarea, .keycap-item, .knob-container, a, .sheet-header, #sheet-header-bar, .inspector-sheet')) {
         return;
       }
       const action = mouseActionFromButton(e.button);
@@ -204,6 +228,10 @@ export class AppController {
   #checkWebHidSupport() {
     if (!MacroPadHid.isSupported) {
       document.getElementById('webhid-warning')?.classList.remove('hidden');
+      const btnConnect = document.getElementById('btn-connect');
+      if (btnConnect && window.innerWidth < 640) {
+        btnConnect.classList.add('hidden');
+      }
     }
   }
 

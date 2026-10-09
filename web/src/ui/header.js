@@ -53,9 +53,40 @@ export class HeaderView {
   }
 
   #handleExportFile() {
+    this.exportConfig(true);
+  }
+
+  exportConfig(preferShare = false) {
     const config = this.#actions.getConfig ? this.#actions.getConfig() : null;
     if (!config) return;
 
+    if (preferShare && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        const jsonStr = JSON.stringify(config, null, 2);
+        const file = new File([jsonStr], 'macropad_config.json', { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({
+            title: 'MacroPad Configuration',
+            text: 'MacroPad Studio layout configuration',
+            files: [file],
+          }).then(() => {
+            this.#hud.showToast('Configuration shared successfully');
+          }).catch((err) => {
+            if (err.name !== 'AbortError') {
+              this.#downloadJson(config);
+            }
+          });
+          return;
+        }
+      } catch {
+        // Fallback to normal download
+      }
+    }
+
+    this.#downloadJson(config);
+  }
+
+  #downloadJson(config) {
     const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
