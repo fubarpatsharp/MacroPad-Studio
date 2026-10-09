@@ -29,13 +29,37 @@ export const MOUSE_ACTIONS = Object.freeze([
 ]);
 
 /**
- * Ids recognised when *classifying* a binding. `stop` is supported by the
- * firmware (and by the CLI / imported configs) but has no tile in the UI.
+ * Ids recognised when *classifying* a binding. Includes standard CLI & README aliases.
  */
-export const MEDIA_ACTION_IDS = new Set([...MEDIA_ACTIONS.map((a) => a.id), 'stop']);
-export const MOUSE_ACTION_IDS = new Set(MOUSE_ACTIONS.map((a) => a.id));
+export const MEDIA_ACTION_IDS = new Set([
+  ...MEDIA_ACTIONS.map((a) => a.id),
+  'stop', 'play', 'next', 'prev', 'previous', 'vol_up', 'vol_down',
+]);
 
-const BADGES = new Map([...MEDIA_ACTIONS, ...MOUSE_ACTIONS].map((a) => [a.id, a.badge]));
+export const MOUSE_ACTION_IDS = new Set([
+  ...MOUSE_ACTIONS.map((a) => a.id),
+  'left_click', 'right_click', 'middle_click', 'wheelup', 'wheeldown',
+]);
+
+const BADGE_ALIASES = [
+  ['play', 'Play'],
+  ['next', 'Next'],
+  ['prev', 'Prev'],
+  ['previous', 'Prev'],
+  ['vol_up', 'Vol +'],
+  ['vol_down', 'Vol −'],
+  ['stop', 'Stop'],
+  ['left_click', 'L-Click'],
+  ['right_click', 'R-Click'],
+  ['middle_click', 'M-Click'],
+  ['wheelup', 'W-Up'],
+  ['wheeldown', 'W-Down'],
+];
+
+const BADGES = new Map([
+  ...[...MEDIA_ACTIONS, ...MOUSE_ACTIONS].map((a) => [a.id, a.badge]),
+  ...BADGE_ALIASES,
+]);
 
 /** Short keycap label for a media/mouse action id, or `undefined`. */
 export const badgeForAction = (id) => BADGES.get(id);

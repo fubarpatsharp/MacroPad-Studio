@@ -221,11 +221,13 @@ export class AppController {
     navigator.hid.addEventListener('connect', async (event) => {
       if (MacroPadHid.matches(event.device)) {
         try {
-          await this.#transport.attach(event.device);
+          const allDevices = await navigator.hid.getDevices();
+          const target = MacroPadHid.pickVendorInterface(allDevices) ?? event.device;
+          await this.#transport.attach(target);
           this.#actions.setDevice(true, `Connected (${DEVICE.id})`);
           this.#hud.showToast('Macro Pad reconnected!');
         } catch {
-          this.#actions.setDevice(true, `Connected (${DEVICE.id})`);
+          this.#actions.setDevice(false, null);
         }
       }
     });
@@ -235,7 +237,7 @@ export class AppController {
     if (!MacroPadHid.isSupported) return;
     try {
       const devices = await navigator.hid.getDevices();
-      const pad = devices.find((d) => MacroPadHid.matches(d));
+      const pad = MacroPadHid.pickVendorInterface(devices);
       if (pad) {
         try {
           await this.#transport.attach(pad);

@@ -118,7 +118,7 @@ KEY = {
 
 # --- Media Keys (HID Consumer Usage Page 0x0C) ---
 MEDIA_KEYS = {
-    "play_pause": 0xCD, "play": 0xCD, "pause": 0xCD,
+    "play_pause": 0xCD, "play": 0xCD,
     "next_track": 0xB5, "next": 0xB5,
     "prev_track": 0xB6, "prev": 0xB6, "previous": 0xB6,
     "volume_up": 0xE9, "vol_up": 0xE9,
@@ -148,13 +148,16 @@ SHIFTED_SYMBOLS = {
 }
 
 # Reverse lookup tables for decoding
-_KEY_NAME = {v: k for k, v in KEY.items() if v != 0 and len(k) > 1 or k.isalnum()}
-# Add preferred names
+_KEY_NAME = {v: k for k, v in KEY.items() if v != 0 and (len(k) > 1 or k.isalnum())}
+# Set deterministic preferred canonical names
 _KEY_NAME.update({
+    0x28: "enter", 0x29: "esc", 0x2A: "backspace", 0x2B: "tab",
     0x2C: "space", 0x2D: "minus", 0x2E: "equal", 0x2F: "lbracket",
     0x30: "rbracket", 0x31: "backslash", 0x33: "semicolon", 0x34: "quote",
     0x35: "grave", 0x36: "comma", 0x37: "period", 0x38: "slash",
-    0x4C: "delete",
+    0x48: "pause", 0x4C: "delete",
+    0x53: "kp_numlock", 0x54: "kp_slash", 0x55: "kp_asterisk",
+    0x63: "kp_dot",
 })
 _MEDIA_NAME = {
     0xCD: "play_pause", 0xB5: "next_track", 0xB6: "prev_track",
@@ -382,12 +385,17 @@ def parse_led_config(layer_dict):
 
 
 def _keycode(k):
-    """Resolve key name or integer to HID usage code."""
+    """Resolve key name, integer or hex literal (0xNN) to HID usage code."""
     if isinstance(k, int):
         return k
     k = k.lower().strip()
     if k in KEY:
         return KEY[k]
+    if k.startswith("0x"):
+        try:
+            return int(k, 16)
+        except ValueError:
+            pass
     raise KeyError(f"Unknown key {k!r}. Run --list-keys to see available keys.")
 
 
@@ -498,17 +506,17 @@ def parse_binding(value):
     if isinstance(value, list):
         keys = []
         for item in value:
-            if isinstance(item, str) and len(item) > 1 and "+" not in item and item.lower() not in KEY and item.lower() not in MODIFIER:
+            if isinstance(item, str) and len(item) > 1 and "+" not in item and item.lower() not in KEY and item.lower() not in MODIFIER and not item.lower().startswith("0x"):
                 # String phrase inside list
                 keys.extend(_string_to_macro(item))
             else:
                 keys.append(_parse_single_key(item))
         return (MODE_KEYBOARD, keys)
 
-    # String: either single key combo ('ctrl+c') or text string if length > 1 and not recognized key
+    # String: either single key combo ('ctrl+c', '0x64') or text string if length > 1 and not recognized key
     if isinstance(value, str):
         val_lower = value.lower().strip()
-        if "+" in value or val_lower in KEY or val_lower in MODIFIER:
+        if "+" in value or val_lower in KEY or val_lower in MODIFIER or val_lower.startswith("0x"):
             return (MODE_KEYBOARD, [_parse_single_key(value)])
         # Plain text phrase (e.g. "hello world")
         return (MODE_KEYBOARD, _string_to_macro(value))
@@ -779,6 +787,30 @@ def read_all_buttons(dev: MacroPadDevice, layer: int):
     return results
 
 
+def decode_keystroke_tuple(m: int, k) -> str:
+    """Format modifier mask and key code into canonical combo string."""
+    mod_parts = []
+    if m & 0x01: mod_parts.append("ctrl")
+    if m & 0x02: mod_parts.append("shift")
+    if m & 0x04: mod_parts.append("alt")
+    if m & 0x08: mod_parts.append("meta")
+    if m & 0x10: mod_parts.append("rctrl")
+    if m & 0x20: mod_parts.append("rshift")
+    if m & 0x40: mod_parts.append("altgr")
+    if m & 0x80: mod_parts.append("rmeta")
+
+    if isinstance(k, str):
+        key_name = k
+    else:
+        key_name = _KEY_NAME.get(k, f"0x{k:02x}" if k else "")
+
+    if mod_parts and not key_name:
+        return "+".join(mod_parts)
+    if mod_parts:
+        return f"{'+'.join(mod_parts)}+{key_name}"
+    return key_name or "none"
+
+
 def format_binding_desc(parsed):
     """Convert parsed binding to human-readable string."""
     mode, payload = parsed
@@ -792,20 +824,10 @@ def format_binding_desc(parsed):
             if isinstance(item[0], str):
                 k, m = item
                 mod = _modifier(m)
-                name = str(k)
+                parts.append(decode_keystroke_tuple(mod, k))
             else:
                 mod, kc = item
-                name = _KEY_NAME.get(kc, f"0x{kc:02x}" if kc else "")
-            prefix = ""
-            if mod & 0x01: prefix += "ctrl+"
-            if mod & 0x02: prefix += "shift+"
-            if mod & 0x04: prefix += "alt+"
-            if mod & 0x08: prefix += "meta+"
-            if mod & 0x10: prefix += "rctrl+"
-            if mod & 0x20: prefix += "rshift+"
-            if mod & 0x40: prefix += "altgr+"
-            if mod & 0x80: prefix += "rmeta+"
-            parts.append(f"{prefix}{name}" if (prefix or name) else "(none)")
+                parts.append(decode_keystroke_tuple(mod, kc))
         return ", ".join(parts)
 
     if mode == MODE_MEDIA:
@@ -864,24 +886,11 @@ def export_config_to_json(dev: MacroPadDevice, output_path: str):
                     continue
                 if len(payload) == 1:
                     m, k = payload[0]
-                    mod_str = ""
-                    if m & 0x01: mod_str += "ctrl+"
-                    if m & 0x02: mod_str += "shift+"
-                    if m & 0x04: mod_str += "alt+"
-                    if m & 0x08: mod_str += "meta+"
-                    layer_map[btn_name] = f"{mod_str}{_KEY_NAME.get(k, str(k))}"
+                    layer_map[btn_name] = decode_keystroke_tuple(m, k)
                 else:
-                    seq = []
-                    for m, k in payload:
-                        mod_str = ""
-                        if m & 0x01: mod_str += "ctrl+"
-                        if m & 0x02: mod_str += "shift+"
-                        if m & 0x04: mod_str += "alt+"
-                        if m & 0x08: mod_str += "meta+"
-                        seq.append(f"{mod_str}{_KEY_NAME.get(k, str(k))}")
-                    layer_map[btn_name] = seq
+                    layer_map[btn_name] = [decode_keystroke_tuple(m, k) for m, k in payload]
             elif mode == MODE_MEDIA:
-                layer_map[btn_name] = _MEDIA_NAME.get(payload, f"media_{payload}")
+                layer_map[btn_name] = _MEDIA_NAME.get(payload, f"0x{payload:02x}")
             elif mode == MODE_MOUSE:
                 btn_mask, wheel = payload
                 if wheel == 1: layer_map[btn_name] = "wheel_up"
@@ -924,21 +933,54 @@ def program_from_config(dev: MacroPadDevice, config, leds=None, delays=None):
     write_all_layer_configs(dev, sorted(config.keys()), leds=leds)
 
 
+def _normalize_wire_tuple(parsed):
+    """Normalize parsed binding into canonical raw values for exact verification comparison."""
+    mode, payload = parsed
+    if mode == MODE_KEYBOARD:
+        keys = payload or [("none", 0)]
+        norm = []
+        for item in keys:
+            if isinstance(item[0], str):
+                k, m = item
+                norm.append((_modifier(m), _keycode(k)))
+            else:
+                m, k = item
+                norm.append((int(m), int(k)))
+        return (MODE_KEYBOARD, tuple(norm) if norm != [(0, 0)] else ())
+    if mode == MODE_MEDIA:
+        return (MODE_MEDIA, int(payload))
+    if mode == MODE_MOUSE:
+        mask, wheel = payload
+        return (MODE_MOUSE, (int(mask), int(wheel)))
+    return (mode, payload)
+
+
 def verify_config(dev: MacroPadDevice, config):
-    """Read back and verify all programmed layers."""
+    """Read back and verify all programmed layers by byte-level equivalence."""
     print("\n  Verifying hardware flash memory across layers...")
     all_ok = True
 
     for layer_num in sorted(config.keys()):
         readback = read_all_buttons(dev, layer_num)
+        if not readback:
+            print(f"    WARNING: Layer {layer_num}: no response received during verification readback!")
+            all_ok = False
+            continue
+
         for btn_id, expected_parsed in config[layer_num]:
-            if btn_id not in readback:
-                continue
-            actual_parsed = readback[btn_id]
             btn_name = _BUTTON_ID_TO_NAME.get(btn_id, f"0x{btn_id:02x}")
-            exp_desc = format_binding_desc(expected_parsed)
-            act_desc = format_binding_desc(actual_parsed)
-            if exp_desc != act_desc:
+            if btn_id not in readback:
+                print(f"    WARNING: Layer {layer_num} {btn_name}: control missing in hardware readback")
+                all_ok = False
+                continue
+
+            actual_parsed = readback[btn_id]
+            exp_norm = _normalize_wire_tuple(expected_parsed)
+            act_norm = _normalize_wire_tuple(actual_parsed)
+
+            if exp_norm != act_norm:
+                exp_desc = format_binding_desc(expected_parsed)
+                act_desc = format_binding_desc(actual_parsed)
                 print(f"    WARNING: Layer {layer_num} {btn_name}: expected '{exp_desc}', got '{act_desc}'")
                 all_ok = False
 

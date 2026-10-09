@@ -20,6 +20,10 @@ export const MODIFIER_BITS = Object.freeze({
 
 const ALIASES = Object.freeze({
   control: 'ctrl',
+  lctrl: 'ctrl',
+  lshift: 'shift',
+  option: 'alt',
+  lalt: 'alt',
   win: 'meta',
   cmd: 'meta',
   gui: 'meta',

@@ -50,6 +50,17 @@ export class MacroPadHid {
     return device.vendorId === DEVICE.vendorId && device.productId === DEVICE.productId;
   }
 
+  /** Pick the vendor-defined configuration interface (usagePage 0xFF00) from devices. */
+  static pickVendorInterface(devices) {
+    if (!devices || devices.length === 0) return null;
+    const matching = devices.filter((d) => MacroPadHid.matches(d));
+    if (matching.length === 0) return null;
+    return (
+      matching.find((d) => d.collections?.some((c) => c.usagePage === VENDOR_USAGE_PAGE)) ??
+      matching[0]
+    );
+  }
+
   // -------------------------------------------------------------- lifecycle --
 
   /** Ask the user to pick the pad (must run from a user gesture), then open it. */
@@ -62,16 +73,19 @@ export class MacroPadHid {
     });
     if (devices.length === 0) throw new Error('No device selected.');
 
-    // The pad exposes several HID interfaces; configuration lives on the
-    // vendor-defined one.
-    const vendorInterface = devices.find((d) =>
-      d.collections.some((c) => c.usagePage === VENDOR_USAGE_PAGE),
-    );
+    const vendorInterface = MacroPadHid.pickVendorInterface(devices);
     await this.attach(vendorInterface ?? devices[0]);
   }
 
   /** Adopt an already-permitted device (e.g. from `navigator.hid.getDevices()`). */
   async attach(device) {
+    if (this.#device && this.#device !== device && this.#device.opened) {
+      try {
+        await this.#device.close();
+      } catch {
+        // Ignored
+      }
+    }
     this.#detachListener();
     this.#device = device;
     if (!device.opened) await device.open();

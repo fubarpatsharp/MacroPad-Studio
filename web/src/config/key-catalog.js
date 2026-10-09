@@ -57,6 +57,7 @@ export const KEY_CATEGORIES = Object.freeze([
 ]);
 
 /** Every key id the editor knows about (used to tell key names from typed text). */
-export const KNOWN_KEY_IDS = new Set(
-  KEY_CATEGORIES.flatMap((category) => category.keys.map((k) => k.code)),
-);
+export const KNOWN_KEY_IDS = new Set([
+  ...KEY_CATEGORIES.flatMap((category) => category.keys.map((k) => k.code)),
+  'return', 'escape', 'del', 'numlock', 'kp_divide', 'kp_multiply', 'kp_decimal', 'kp_period',
+]);

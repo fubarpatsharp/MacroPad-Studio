@@ -300,6 +300,24 @@ test('parseConfigDocument validates and normalizes imported configs', () => {
   assert.deepEqual(parsed.layers['1'].key3, ['h', 'i']);
 });
 
+// 11. Cross-Platform & CLI Parity Aliases
+console.log('\n[11. Cross-Platform & CLI Parity Aliases]');
+test('keyboard and modifier aliases decode and encode with fidelity', () => {
+  assert.deepEqual(bindingToWire('lctrl+c'), { mode: Mode.KEYBOARD, keys: [[1, 6]] });
+  assert.deepEqual(bindingToWire('option+a'), { mode: Mode.KEYBOARD, keys: [[4, 4]] });
+  assert.deepEqual(bindingToWire('kp_divide'), { mode: Mode.KEYBOARD, keys: [[0, 84]] });
+  assert.deepEqual(bindingToWire('numlock'), { mode: Mode.KEYBOARD, keys: [[0, 83]] });
+  assert.deepEqual(bindingToWire('return'), { mode: Mode.KEYBOARD, keys: [[0, 40]] });
+  assert.deepEqual(bindingToWire('escape'), { mode: Mode.KEYBOARD, keys: [[0, 41]] });
+  assert.deepEqual(bindingToWire('del'), { mode: Mode.KEYBOARD, keys: [[0, 76]] });
+});
+
+test('media and mouse aliases encode properly', () => {
+  assert.deepEqual(bindingToWire('next'), { mode: Mode.MEDIA, consumerCode: 181 });
+  assert.deepEqual(bindingToWire('vol_up'), { mode: Mode.MEDIA, consumerCode: 233 });
+  assert.deepEqual(bindingToWire('left_click'), { mode: Mode.MOUSE, buttonMask: 1, wheel: 0 });
+});
+
 console.log(`\nResults: ${passedTests}/${totalTests} tests passed.\n`);
 if (passedTests !== totalTests) {
   process.exit(1);

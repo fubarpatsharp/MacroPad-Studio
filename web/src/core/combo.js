@@ -37,9 +37,13 @@ export function parseCombo(text) {
   parts.forEach((part, index) => {
     const modifier = canonicalModifier(part);
     const isLast = index === parts.length - 1;
-    if (modifier) modifiers.add(modifier);
-    else if (isLast) key = part === '=' ? 'equal' : part;
-    // A non-modifier word in the middle (e.g. "foo+a") is malformed; drop it.
+    if (modifier) {
+      modifiers.add(modifier);
+    } else if (isLast) {
+      key = part === '=' ? 'equal' : part;
+    } else {
+      throw new Error(`Unknown modifier "${part}" in combo "${source}"`);
+    }
   });
 
   return { modifiers: MODIFIER_ORDER.filter((m) => modifiers.has(m)), key };
