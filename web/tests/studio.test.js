@@ -19,6 +19,9 @@ import { getLayer, mergeDeviceBindings, parseConfigDocument, updateLayer, withBi
 import { createStudio, selectBinding, selectDelay, selectLighting, selectSteps } from '../src/core/studio.js';
 import { BUTTON_IDS, KEY_CODES, MEDIA_CODES, MOUSE_CODES, Mode } from '../src/protocol/usb-codes.js';
 import { bindingToWire, lightingToWire, wireToBinding } from '../src/protocol/codec.js';
+import { DEFAULT_CONFIG } from '../src/config/default-config.js';
+import { MacroPadHid } from '../src/protocol/hid-device.js';
+import { flashDevice } from '../src/protocol/operations.js';
 
 let totalTests = 0;
 let passedTests = 0;
@@ -334,7 +337,33 @@ test('BottomSheet states peek, expand, close transition properly', async () => {
   assert.equal(typeof sheet.onControlSelected, 'function');
 });
 
-console.log(`\nResults: ${passedTests}/${totalTests} tests passed.\n`);
+// 13. Bytes Sent While Flashing
+console.log('\n[13. Bytes Sent While Flashing]');
+const sentReports = [];
+const fakePad = {
+  opened: true,
+  addEventListener() {},
+  removeEventListener() {},
+  async sendReport(reportId, data) {
+    sentReports.push([reportId, ...data]);
+  },
+};
+const transport = new MacroPadHid();
+await transport.attach(fakePad);
+await flashDevice(transport, DEFAULT_CONFIG);
+
+test('flashing never sends the 0xEF firmware-update command', () => {
+  assert.ok(sentReports.length > 0);
+  assert.deepEqual(sentReports.filter((r) => r[1] === 0xef), []);
+});
+
+test('every write is followed by its own commit, including the last one', () => {
+  const isCommit = (r) => r[0] === 0x03 && r[1] === 0xfd && r[2] === 0xfe && r[3] === 0xff;
+  assert.equal(sentReports.length % 2, 0);
+  sentReports.forEach((r, i) => assert.equal(isCommit(r), i % 2 === 1, `report ${i}`));
+});
+
+console.log(`\nResults:${passedTests}/${totalTests} tests passed.\n`);
 if (passedTests !== totalTests) {
   process.exit(1);
 }

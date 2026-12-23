@@ -11,12 +11,14 @@
 export const REPORT_ID = 0x03;
 export const PAYLOAD_SIZE = 64;
 
-/** First payload byte: what kind of command this is. */
+/**
+ * First payload byte: what kind of command this is.
+ * Never send 0xEF: it appears to be the firmware-update (bootloader) entry.
+ */
 export const Command = Object.freeze({
   WRITE: 0xfd, // button binding, macro delay, and the commit marker
   LAYER_CONFIG: 0xfe, // LED / layer settings (sub-command 0xB0)
   READ: 0xfa, // read bindings (request and each response row)
-  SAVE: 0xef, // persist RAM -> flash
 });
 
 /** Payload that tells the pad to apply the preceding write (`fd fe ff`). */
@@ -50,9 +52,9 @@ export const Offset = Object.freeze({
 export const MOUSE_MARKER = 0x04;
 export const MEDIA_MARKER = 0x01;
 
-/** Milliseconds the firmware needs after a commit / save before the next command. */
+/** Milliseconds the firmware needs after a commit, and after the last one of a flash. */
 export const COMMIT_SETTLE_MS = 25;
-export const SAVE_SETTLE_MS = 50;
+export const FINISH_SETTLE_MS = 200;
 
 /** Number of response rows when reading a layer (12 keys + 3 knobs x 3). */
 export const READ_ROW_COUNT = 24;

@@ -150,8 +150,10 @@ Reverse-engineered from USB HID reports. All reports are 65 bytes (`0x03` Report
   `03 fe b0 <layer> 08 <60 bytes>` then commit. Byte 12 = `(color << 4) | effect`.
 * **Macro Delay:**
   `03 fd 00 <layer> 05 <delay_lo> <delay_hi>` then commit. 16-bit LE milliseconds.
-* **Save to Flash:**
-  `03 ef 03`
+* **Saving:**
+  No separate save command is needed: each write is stored by its own commit.
+* **Do not send `03 ef ...`:**
+  Earlier versions sent `03 ef 03` as a "save" command. Other tools for these pads treat `ef` as the firmware-update (bootloader) entry, so it could leave some pads in update mode.
 * **Read Buttons:**
   `03 fa 0f 03 <layer> 05` on OUT, 24 report responses on IN.
 

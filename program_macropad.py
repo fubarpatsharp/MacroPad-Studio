@@ -730,11 +730,16 @@ def write_all_layer_configs(dev: MacroPadDevice, layers, leds=None, led_only=Fal
         print(f"    Layer {layer}: LED = {led_desc}")
 
 
-def save_to_board(dev: MacroPadDevice):
-    """Persist all changes permanently to onboard flash: 03 ef 03."""
-    send_report(dev, make_report(0x03, 0xEF, 0x03))
-    time.sleep(0.05)
-    print("  Saved to flash memory (03 ef 03)")
+def finish_writes():
+    """
+    Give the pad time to finish storing the last commit.
+
+    Every write is already committed with 03 fd fe ff, so no separate save
+    command is needed. Never send reports starting with 03 ef: that command
+    family appears to be the firmware-update (bootloader) entry.
+    """
+    time.sleep(0.2)
+    print("  All changes written and committed")
 
 
 # --- Reading & Decoding ---
@@ -1164,13 +1169,13 @@ Examples:
             leds = {layer: (effect, color) for layer in range(1, NUM_LAYERS + 1)}
             print("  Updating LEDs across all layers...")
             write_all_layer_configs(dev, list(range(1, NUM_LAYERS + 1)), leds=leds, led_only=True)
-            save_to_board(dev)
+            finish_writes()
             print("  Done.")
             return
 
         # Execute programming from pre-loaded and validated config
         program_from_config(dev, config, leds=leds, delays=delays)
-        save_to_board(dev)
+        finish_writes()
         verify_config(dev, config)
         print("\n  All done! Hardware successfully programmed.")
 

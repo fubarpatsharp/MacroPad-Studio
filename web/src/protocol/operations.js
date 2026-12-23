@@ -55,7 +55,7 @@ export function planFlash(config) {
 
 /**
  * Flash the entire configuration (all layers, delays, and lighting) to the pad
- * and commit to EEPROM. Pre-validates everything first so no partial writes occur.
+ * and commit each write. Pre-validates everything first so no partial writes occur.
  *
  * @param {import('./hid-device.js').MacroPadHid} transport
  * @param {object} config
@@ -91,11 +91,11 @@ export async function flashDevice(transport, config, onProgress = () => {}) {
     current: currentStep,
     total: totalSteps,
     percent: 99,
-    stage: 'Persisting to EEPROM...',
-    detail: 'Writing onboard flash',
+    stage: 'Finishing...',
+    detail: 'Waiting for the pad to store the last change',
   });
 
-  await transport.saveToFlash();
+  await transport.finishWrites();
 
   onProgress({
     current: totalSteps,

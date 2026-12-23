@@ -8,9 +8,9 @@
 
 import { DEVICE } from '../config/constants.js';
 import {
-  COMMIT_PAYLOAD, COMMIT_SETTLE_MS, Command, LayerConfig, MACRO_DELAY_KIND, MACRO_DELAY_SLOT,
-  MEDIA_MARKER, MOUSE_MARKER, Mode, Offset, PAYLOAD_SIZE, READ_ROW_COUNT,
-  READ_ROW_MIN_LENGTH, READ_TIMEOUT_MS, REPORT_ID, SAVE_SETTLE_MS,
+  COMMIT_PAYLOAD, COMMIT_SETTLE_MS, Command, FINISH_SETTLE_MS, LayerConfig, MACRO_DELAY_KIND,
+  MACRO_DELAY_SLOT, MEDIA_MARKER, MOUSE_MARKER, Mode, Offset, PAYLOAD_SIZE, READ_ROW_COUNT,
+  READ_ROW_MIN_LENGTH, READ_TIMEOUT_MS, REPORT_ID,
 } from './usb-codes.js';
 
 const VENDOR_USAGE_PAGE = 0xff00;
@@ -240,10 +240,13 @@ export class MacroPadHid {
     await this.#writeLayerConfig(layer, LayerConfig.LEDS_FOOTER, footer);
   }
 
-  /** Persist everything written so far to the pad's flash memory. */
-  async saveToFlash() {
-    await this.#send(payload(Command.SAVE, 0x03));
-    await sleep(SAVE_SETTLE_MS);
+  /**
+   * Give the pad time to finish storing the last commit. Every write is already
+   * committed (`fd fe ff`), so no separate save command is needed.
+   */
+  async finishWrites() {
+    this.#assertConnected();
+    await sleep(FINISH_SETTLE_MS);
   }
 
   // ---------------------------------------------------------------- private --

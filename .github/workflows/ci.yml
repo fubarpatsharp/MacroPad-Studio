@@ -36,6 +36,8 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install Dependencies
         run: pip install -r requirements.txt
+      - name: Run Protocol Tests
+        run: python -m unittest discover -s tests
       - name: Validate Default Config
         run: python program_macropad.py --validate
       - name: Test Key Listing

@@ -3,7 +3,8 @@
  * Enables offline layout editing, preview, and simulation on mobile and desktop.
  */
 
-const CACHE_NAME = 'macropad-studio-v1';
+// v2: drops cached copies of the code that still sent the unsafe `03 ef 03` command.
+const CACHE_NAME = 'macropad-studio-v2';
 
 const PRECACHE_ASSETS = [
   './',

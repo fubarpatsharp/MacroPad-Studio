@@ -25,7 +25,7 @@ Powered by the **WebHID API** (`navigator.hid`), allowing 100% driverless, clien
   * **Media**: Play/Pause, Next Track, Prev Track, Volume Up, Volume Down, Mute.
   * **Mouse**: Left Click, Right Click, Middle Click, Scroll Wheel Up/Down.
   * **Disabled**: Clears the onboard flash memory slot (`0x00, 0x00`).
-* **1-Click Flash**: Flashes all 3 layers and permanently saves to device flash (`03 ef 03`).
+* **1-Click Flash**: Flashes all 3 layers and permanently stores each change on the pad (commit `03 fd fe ff`).
 * **Hardware Read**: Reads existing device memory directly into the web UI with a futuristic scan-beam effect.
 * **JSON Import / Export**: Save, backup, and share custom layouts as `.json` files.
 
