@@ -4,6 +4,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { MAX_MACRO_STEPS, UNBOUND } from '../src/config/constants.js';
 import { CONTROL_NAMES, formatControlTitle, isControlName, isKeyControl, parseKnobControl } from '../src/config/controls.js';
 import { MEDIA_ACTIONS, MOUSE_ACTIONS } from '../src/config/actions.js';
@@ -421,6 +422,38 @@ test('tools register with both WebMCP drafts and none can flash the pad', () => 
   assert.deepEqual(earlier.map((t) => t.name), names);
   assert.ok(current.every((t) => t.naturalLanguageProperties.description && t.naturalLanguageProperties.inputSchema));
   assert.ok(earlier.every((t) => t.description && t.inputSchema && typeof t.execute === 'function'));
+});
+
+// 15. Offline File List
+console.log('\n[15. Offline File List]');
+const webDir = new URL('../', import.meta.url);
+const readWeb = (path) => readFileSync(new URL(path, webDir), 'utf8');
+const swSource = readWeb('sw.js');
+const listIn = (name) => [...swSource.match(new RegExp(`${name} = \\[([^]*?)\\n\\];`))[1].matchAll(/^ {2}'(.+)',$/gm)].map((m) => m[1]);
+const precached = listIn('PRECACHE_ASSETS');
+
+test('every file saved for offline use exists', () => {
+  const missing = precached.filter((path) => path !== './' && !existsSync(new URL(path, webDir)));
+  assert.deepEqual(missing, []);
+});
+
+test('every app module is saved for offline use', () => {
+  const modules = readdirSync(new URL('src/', webDir), { recursive: true })
+    .map((path) => `./src/${String(path).replaceAll('\\', '/')}`)
+    .filter((path) => path.endsWith('.js'));
+  assert.ok(modules.length > 0);
+  assert.deepEqual(modules.filter((path) => !precached.includes(path)), []);
+});
+
+test('external styles saved for offline use match the ones the page loads', () => {
+  const external = listIn('EXTERNAL_ASSETS');
+  const html = readWeb('index.html');
+  const used = [
+    new URL(html.match(/<script src="(https:[^"]+)"/)[1]).href,
+    html.match(/<link href="(https:[^"]+)" rel="stylesheet"/)[1],
+    readWeb('style.css').match(/@import url\('([^']+)'\)/)[1],
+  ];
+  assert.deepEqual([...external].sort(), used.sort());
 });
 
 console.log(`\nResults:${passedTests}/${totalTests} tests passed.\n`);
