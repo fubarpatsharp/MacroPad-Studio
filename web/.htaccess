@@ -14,7 +14,8 @@
 
 <IfModule mod_headers.c>
   <FilesMatch "^index\.(html|md)$">
-    Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </index.md>; rel=\"alternate\"; type=\"text/markdown\", <https://macropad.fubarpatsharp.art/>; rel=\"canonical\""
+    # Single quotes: LiteSpeed sends backslash-escaped quotes literally.
+    Header set Link '</llms.txt>; rel="describedby"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown", <https://macropad.fubarpatsharp.art/>; rel="canonical"'
     Header append Vary Accept
   </FilesMatch>
 </IfModule>
