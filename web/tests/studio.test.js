@@ -19,6 +19,7 @@ import { getLayer, mergeDeviceBindings, parseConfigDocument, updateLayer, withBi
 import { createStudio, selectBinding, selectDelay, selectLighting, selectSteps } from '../src/core/studio.js';
 import { BUTTON_IDS, KEY_CODES, MEDIA_CODES, MOUSE_CODES, Mode } from '../src/protocol/usb-codes.js';
 import { bindingToWire, lightingToWire, wireToBinding } from '../src/protocol/codec.js';
+import { createAgentTools, registerAgentTools } from '../src/core/agent-tools.js';
 import { DEFAULT_CONFIG } from '../src/config/default-config.js';
 import { MacroPadHid } from '../src/protocol/hid-device.js';
 import { flashDevice } from '../src/protocol/operations.js';
@@ -361,6 +362,65 @@ test('every write is followed by its own commit, including the last one', () => 
   const isCommit = (r) => r[0] === 0x03 && r[1] === 0xfd && r[2] === 0xfe && r[3] === 0xff;
   assert.equal(sentReports.length % 2, 0);
   sentReports.forEach((r, i) => assert.equal(isCommit(r), i % 2 === 1, `report ${i}`));
+});
+
+// 14. Agent (WebMCP) Tools
+console.log('\n[14. Agent (WebMCP) Tools]');
+const agentStudio = () => {
+  const { store, actions } = createStudio();
+  const tools = createAgentTools({ actions, getState: store.getState });
+  return { store, call: (name, input = {}) => tools.find((t) => t.name === name).run(input) };
+};
+
+test('agents can set steps, text and actions', () => {
+  const { store, call } = agentStudio();
+  const bound = (control) => getLayer(store.getState().config, 2)[control];
+  call('set_binding', { layer: 2, control: 'key3', steps: ['Win+Ctrl+A', 'backspace'] });
+  assert.deepEqual(bound('key3'), ['ctrl+meta+a', 'backspace']);
+  call('set_binding', { layer: 2, control: 'key4', text: 'Hi' });
+  assert.deepEqual(bound('key4'), ['shift+h', 'i']);
+  call('set_binding', { layer: 2, control: 'knob1_left', action: 'volume_down' });
+  assert.equal(bound('knob1_left'), 'volume_down');
+  call('set_lighting', { layer: 2, color: 'cyan', effect: 'cascade' });
+  assert.deepEqual(selectLighting(store.getState()), { color: 'cyan', effect: 3 });
+  call('set_macro_delay', { layer: 2, milliseconds: 120 });
+  assert.equal(selectDelay(store.getState()), 120);
+});
+
+test('invalid agent input is rejected and changes nothing', () => {
+  const { store, call } = agentStudio();
+  const before = store.getState();
+  const bad = [
+    { layer: 4, control: 'key1', action: 'mute' },
+    { layer: 1, control: 'key13', action: 'mute' },
+    { layer: 1, control: 'key1' },
+    { layer: 1, control: 'key1', action: 'mute', text: 'a' },
+    { layer: 1, control: 'key1', steps: ['ctrl+nope'] },
+    { layer: 1, control: 'key1', steps: ['none'] },
+    { layer: 1, control: 'key1', text: '\u00e9' },
+    { layer: 1, control: 'key1', text: 'x'.repeat(MAX_MACRO_STEPS + 1) },
+  ];
+  bad.forEach((input) => assert.throws(() => call('set_binding', input), Error, JSON.stringify(input)));
+  assert.throws(() => call('set_lighting', { layer: 1, color: 'red', effect: 'disco' }));
+  assert.throws(() => call('set_macro_delay', { layer: 1, milliseconds: -1 }));
+  assert.equal(store.getState(), before);
+});
+
+test('tools register with both WebMCP drafts and none can flash the pad', () => {
+  const { store, actions } = createStudio();
+  const studio = { actions, getState: store.getState };
+  const current = [];
+  const earlier = [];
+  registerAgentTools(studio, {
+    toolManager: { registerTool: async (t) => { current.push(t); } },
+    navigator: { modelContext: { registerTool: (t) => { earlier.push(t); } } },
+  });
+  registerAgentTools(studio, {});
+  const names = ['get_layout', 'list_options', 'set_binding', 'set_lighting', 'set_macro_delay'];
+  assert.deepEqual(current.map((t) => t.name), names);
+  assert.deepEqual(earlier.map((t) => t.name), names);
+  assert.ok(current.every((t) => t.naturalLanguageProperties.description && t.naturalLanguageProperties.inputSchema));
+  assert.ok(earlier.every((t) => t.description && t.inputSchema && typeof t.execute === 'function'));
 });
 
 console.log(`\nResults:${passedTests}/${totalTests} tests passed.\n`);

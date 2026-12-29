@@ -5,6 +5,7 @@
 
 import { DEVICE } from '../config/constants.js';
 import { formatControlTitle } from '../config/controls.js';
+import { registerAgentTools } from '../core/agent-tools.js';
 import { findControlForInput } from '../core/control-matcher.js';
 import { comboFromKeyEvent, mouseActionFromButton, wheelActionFromEvent } from '../core/input-events.js';
 import { createStudio, selectLayerData } from '../core/studio.js';
@@ -73,6 +74,11 @@ export class AppController {
 
   start() {
     this.#renderAll();
+    registerAgentTools({
+      actions: this.#actions,
+      getState: () => this.#store.getState(),
+      onChange: (message) => this.#hud.showToast(message),
+    });
     this.#checkWebHidSupport();
     this.#autoDiscoverDevice();
     this.#registerServiceWorker();

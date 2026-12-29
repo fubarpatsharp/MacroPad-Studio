@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About MacroPad Studio</title>
+  <meta name="description" content="What MacroPad Studio does, which USB macro pads and browsers it supports, who made it, and how to get in touch.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#f2f4f7">
+  <link rel="canonical" href="https://macropad.fubarpatsharp.art/about.html">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://macropad.fubarpatsharp.art/about.html">
+  <meta property="og:title" content="About MacroPad Studio">
+  <meta property="og:description" content="What MacroPad Studio does, which USB macro pads and browsers it supports, who made it, and how to get in touch.">
+  <meta property="og:image" content="https://macropad.fubarpatsharp.art/icon-512.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "AboutPage",
+        "@id": "https://macropad.fubarpatsharp.art/about.html",
+        "url": "https://macropad.fubarpatsharp.art/about.html",
+        "name": "About MacroPad Studio",
+        "isPartOf": {
+          "@id": "https://macropad.fubarpatsharp.art/#website"
+        },
+        "about": {
+          "@id": "https://macropad.fubarpatsharp.art/#app"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://macropad.fubarpatsharp.art/about.html#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Which macro pads does it work with?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "USB macro pads with 12 keys and 2 or 3 knobs that identify as 1189:8840, built on the WCH CH552G or CH57x chip."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which browsers can connect to the pad?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Chromium desktop browsers such as Chrome, Edge, Brave and Opera, because they support WebHID. In other browsers and on phones you can still design, preview and export layouts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need to install a driver?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The website talks to the pad directly through the browser."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does the pad keep its layout when I unplug it?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Flashing writes the layout to the pad's own memory, so it works on any computer afterwards."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use it without the website?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The same repository includes a Python command-line tool for Windows, macOS and Linux."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://macropad.fubarpatsharp.art/#website",
+        "url": "https://macropad.fubarpatsharp.art/",
+        "name": "MacroPad Studio",
+        "inLanguage": "en",
+        "publisher": {
+          "@id": "https://fubarpatsharp.art/#/schema/Organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://fubarpatsharp.art/#/schema/Organization",
+        "name": "Ruslan Parkhomenko",
+        "alternateName": "fubarpatsharp",
+        "url": "https://fubarpatsharp.art/",
+        "description": "Digital and print graphic designer from Ukraine",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://macropad.fubarpatsharp.art/fub-logo.png",
+          "width": 192,
+          "height": 192
+        },
+        "email": "hi@fubarpatsharp.art",
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "email": "hi@fubarpatsharp.art",
+          "url": "https://macropad.fubarpatsharp.art/about.html#contact"
+        },
+        "founder": {
+          "@id": "https://macropad.fubarpatsharp.art/#author"
+        },
+        "sameAs": [
+          "https://github.com/fubarpatsharp",
+          "https://linkedin.com/in/fubarpatsharp",
+          "https://instagram.com/fubarpatsharp/",
+          "https://facebook.com/fubarpatsharp"
+        ]
+      },
+      {
+        "@type": "Person",
+        "@id": "https://macropad.fubarpatsharp.art/#author",
+        "name": "Ruslan Parkhomenko",
+        "alternateName": "fubarpatsharp",
+        "url": "https://fubarpatsharp.art/",
+        "sameAs": [
+          "https://github.com/fubarpatsharp",
+          "https://linkedin.com/in/fubarpatsharp",
+          "https://instagram.com/fubarpatsharp/",
+          "https://facebook.com/fubarpatsharp"
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="doc-page">
+    <a href="./">← Open MacroPad Studio</a>
+    <h1>About MacroPad Studio</h1>
+    <p>MacroPad Studio is a free visual editor for inexpensive 12-key USB macro pads with 2 or 3 knobs. You choose what each key and knob does, pick the LED lighting for each of the 3 layers, and write it to the pad from your browser.</p>
+    <p>Keys can press shortcuts, type short phrases, run macros of up to 27 keystrokes, control media, or act as mouse buttons and the scroll wheel.</p>
+
+    <h2>Who made it</h2>
+    <p>The Web Studio is by <a href="https://fubarpatsharp.art/">Ruslan Parkhomenko</a> (<a href="https://github.com/fubarpatsharp">fubarpatsharp</a>), a digital and print graphic designer from Ukraine. The original protocol reverse engineering and Python core are by Mikhail Slyusarev, in <a href="https://github.com/mikhailvs/macropad">mikhailvs/macropad</a>.</p>
+
+    <h2>Questions</h2>
+    <h3>Which macro pads does it work with?</h3>
+    <p>USB macro pads with 12 keys and 2 or 3 knobs that identify as 1189:8840, built on the WCH CH552G or CH57x chip.</p>
+    <h3>Which browsers can connect to the pad?</h3>
+    <p>Chromium desktop browsers such as Chrome, Edge, Brave and Opera, because they support WebHID. In other browsers and on phones you can still design, preview and export layouts.</p>
+    <h3>Do I need to install a driver?</h3>
+    <p>No. The website talks to the pad directly through the browser.</p>
+    <h3>Does the pad keep its layout when I unplug it?</h3>
+    <p>Yes. Flashing writes the layout to the pad's own memory, so it works on any computer afterwards.</p>
+    <h3>Can I use it without the website?</h3>
+    <p>Yes. The same repository includes a Python command-line tool for Windows, macOS and Linux.</p>
+
+    <h2 id="contact">Contact</h2>
+    <ul>
+      <li>Email: <a href="mailto:hi@fubarpatsharp.art">hi@fubarpatsharp.art</a></li>
+      <li>Bugs and feature requests: <a href="https://github.com/fubarpatsharp/MacroPad-Studio/issues">GitHub issues</a></li>
+    </ul>
+
+    <nav class="footer-links" aria-label="Site information">
+      <a href="./">MacroPad Studio</a>
+      <a href="about.html">About</a>
+      <a href="about.html#contact">Contact</a>
+      <a href="legal.html">Privacy &amp; terms</a>
+      <a href="https://github.com/fubarpatsharp/MacroPad-Studio">Source code</a>
+    </nav>
+  </main>
+</body>
+</html>

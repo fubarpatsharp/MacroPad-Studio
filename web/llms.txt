@@ -1,0 +1,17 @@
+# MacroPad Studio
+
+> Free, driverless browser editor for 12-key USB macro pads with 2 or 3 knobs (USB ID 1189:8840, WCH CH552G/CH57x). Set shortcuts, macros, media and mouse actions and LED lighting on 3 layers, then flash them to the pad over WebHID.
+
+Connecting to a pad needs a Chromium desktop browser. Designing and exporting layouts works in any modern browser. In browsers that support WebMCP, the editor offers tools to read and edit the on-screen layout; only the user can flash the physical pad.
+
+## Pages
+
+- [Overview in Markdown](https://macropad.fubarpatsharp.art/index.md): features, layout file format, valid names and agent tools
+- [Editor](https://macropad.fubarpatsharp.art/): the app itself
+- [About](https://macropad.fubarpatsharp.art/about.html): supported hardware and browsers, credits, contact
+- [Privacy and terms](https://macropad.fubarpatsharp.art/legal.html): data handling and terms of use
+
+## Source
+
+- [GitHub repository](https://github.com/fubarpatsharp/MacroPad-Studio): web app, Python command-line tool and protocol notes
+- [Original project](https://github.com/mikhailvs/macropad): protocol reverse engineering and Python core by Mikhail Slyusarev

@@ -1,0 +1,20 @@
+# Served by Hostinger (LiteSpeed/Apache). The local Python server ignores this file.
+
+<IfModule mod_mime.c>
+  AddType text/markdown .md
+  AddCharset UTF-8 .md .txt
+</IfModule>
+
+# Give agents that ask for Markdown the Markdown version of the homepage.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+  RewriteRule ^(index\.html)?$ index.md [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "^index\.(html|md)$">
+    Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </index.md>; rel=\"alternate\"; type=\"text/markdown\", <https://macropad.fubarpatsharp.art/>; rel=\"canonical\""
+    Header append Vary Accept
+  </FilesMatch>
+</IfModule>

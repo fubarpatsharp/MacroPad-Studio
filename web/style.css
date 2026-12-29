@@ -640,6 +640,45 @@ h2 {
   box-shadow: 0 0 0 #cdd3dc, 0 0 28px 8px rgba(var(--glow), 0.8), inset 0 2px 5px rgba(0, 0, 0, 0.12);
 }
 
+/* Footer links and the plain text pages (about.html, legal.html) */
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 18px;
+  margin-top: 22px;
+}
+
+.footer-links a,
+.doc-page a {
+  color: #0066cc;
+  text-underline-offset: 2px;
+}
+
+.footer-links a {
+  padding: 6px 0;
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  text-decoration: underline;
+}
+
+.doc-page {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 40px 20px 64px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.doc-page h1 { margin: 28px 0 12px; font-size: 32px; }
+.doc-page h2 { margin: 36px 0 8px; font-size: 21px; }
+.doc-page h3 { margin: 20px 0 4px; font-size: 16px; }
+.doc-page p { margin: 0 0 12px; }
+.doc-page ul { margin: 0 0 12px; padding-left: 22px; }
+.doc-page .footer-links { justify-content: flex-start; margin-top: 44px; font-size: 14px; }
+
 /* ==========================================================================
    macOS Pro Light Custom Dropdowns (Select Elements & Popovers)
    ========================================================================== */

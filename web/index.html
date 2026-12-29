@@ -22,6 +22,7 @@
   <link rel="alternate icon" href="favicon.svg">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="alternate" type="text/markdown" href="index.md" title="Markdown version">
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
@@ -45,29 +46,121 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "MacroPad Studio",
-    "url": "https://macropad.fubarpatsharp.art/",
-    "image": "https://macropad.fubarpatsharp.art/icon-512.png",
-    "sameAs": "https://github.com/fubarpatsharp/MacroPad-Studio",
-    "operatingSystem": "All (WebHID in Chromium)",
-    "applicationCategory": "UtilitiesApplication",
-    "description": "Driverless web configurator for 12-key and 2/3-knob USB macro pads (VID 0x1189, PID 0x8840).",
-    "author": {
-      "@type": "Person",
-      "name": "Ruslan Parkhomenko",
-      "alternateName": "fubarpatsharp"
-    },
-    "isBasedOn": {
-      "@type": "SoftwareSourceCode",
-      "name": "macropad",
-      "codeRepository": "https://github.com/mikhailvs/macropad"
-    },
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    }
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://macropad.fubarpatsharp.art/#app",
+        "name": "MacroPad Studio",
+        "url": "https://macropad.fubarpatsharp.art/",
+        "image": "https://macropad.fubarpatsharp.art/icon-512.png",
+        "operatingSystem": "All (WebHID in Chromium)",
+        "applicationCategory": "UtilitiesApplication",
+        "description": "Driverless web configurator for 12-key and 2/3-knob USB macro pads (VID 0x1189, PID 0x8840).",
+        "author": {
+          "@id": "https://macropad.fubarpatsharp.art/#author"
+        },
+        "publisher": {
+          "@id": "https://fubarpatsharp.art/#/schema/Organization"
+        },
+        "sameAs": "https://github.com/fubarpatsharp/MacroPad-Studio",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://macropad.fubarpatsharp.art/#source",
+        "name": "MacroPad Studio",
+        "codeRepository": "https://github.com/fubarpatsharp/MacroPad-Studio",
+        "programmingLanguage": [
+          "JavaScript",
+          "Python"
+        ],
+        "author": {
+          "@id": "https://macropad.fubarpatsharp.art/#author"
+        },
+        "targetProduct": {
+          "@id": "https://macropad.fubarpatsharp.art/#app"
+        },
+        "isBasedOn": {
+          "@type": "SoftwareSourceCode",
+          "name": "macropad",
+          "codeRepository": "https://github.com/mikhailvs/macropad",
+          "author": {
+            "@type": "Person",
+            "name": "Mikhail Slyusarev"
+          }
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://macropad.fubarpatsharp.art/#website",
+        "url": "https://macropad.fubarpatsharp.art/",
+        "name": "MacroPad Studio",
+        "inLanguage": "en",
+        "publisher": {
+          "@id": "https://fubarpatsharp.art/#/schema/Organization"
+        }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://macropad.fubarpatsharp.art/#webpage",
+        "url": "https://macropad.fubarpatsharp.art/",
+        "name": "MacroPad Studio",
+        "isPartOf": {
+          "@id": "https://macropad.fubarpatsharp.art/#website"
+        },
+        "mainEntity": {
+          "@id": "https://macropad.fubarpatsharp.art/#app"
+        },
+        "inLanguage": "en"
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://fubarpatsharp.art/#/schema/Organization",
+        "name": "Ruslan Parkhomenko",
+        "alternateName": "fubarpatsharp",
+        "url": "https://fubarpatsharp.art/",
+        "description": "Digital and print graphic designer from Ukraine",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://macropad.fubarpatsharp.art/fub-logo.png",
+          "width": 192,
+          "height": 192
+        },
+        "email": "hi@fubarpatsharp.art",
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "email": "hi@fubarpatsharp.art",
+          "url": "https://macropad.fubarpatsharp.art/about.html#contact"
+        },
+        "founder": {
+          "@id": "https://macropad.fubarpatsharp.art/#author"
+        },
+        "sameAs": [
+          "https://github.com/fubarpatsharp",
+          "https://linkedin.com/in/fubarpatsharp",
+          "https://instagram.com/fubarpatsharp/",
+          "https://facebook.com/fubarpatsharp"
+        ]
+      },
+      {
+        "@type": "Person",
+        "@id": "https://macropad.fubarpatsharp.art/#author",
+        "name": "Ruslan Parkhomenko",
+        "alternateName": "fubarpatsharp",
+        "url": "https://fubarpatsharp.art/",
+        "sameAs": [
+          "https://github.com/fubarpatsharp",
+          "https://linkedin.com/in/fubarpatsharp",
+          "https://instagram.com/fubarpatsharp/",
+          "https://facebook.com/fubarpatsharp"
+        ]
+      }
+    ]
   }
   </script>
 
@@ -500,6 +593,12 @@
         </a>
       </li>
     </ul>
+    <nav class="footer-links" aria-label="Site information">
+      <a href="about.html">About</a>
+      <a href="about.html#contact">Contact</a>
+      <a href="legal.html">Privacy &amp; terms</a>
+      <a href="mailto:hi@fubarpatsharp.art">hi@fubarpatsharp.art</a>
+    </nav>
   </footer>
 
   <!-- ========================================== -->
