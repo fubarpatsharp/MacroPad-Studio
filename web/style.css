@@ -757,6 +757,24 @@ header {
   padding-right: max(1rem, env(safe-area-inset-right)) !important;
 }
 
+/* On phones the connect button needs the brand icon's space; the name stays. */
+@media (max-width: 479px) {
+  header:has(#btn-connect:not(.hidden)) .brand-icon {
+    display: none;
+  }
+
+  header:has(#btn-connect:not(.hidden)) .brand-icon + * {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 374px) {
+  #btn-connect {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+
 .macos-hud-toast {
   top: max(16px, calc(env(safe-area-inset-top) + 12px)) !important;
   max-width: calc(100vw - 32px) !important;

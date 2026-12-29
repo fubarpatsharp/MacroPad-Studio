@@ -3,10 +3,11 @@
  * Enables offline layout editing, preview, and simulation on mobile and desktop.
  */
 
+// v5: phone header layout.
 // v4: agent tools, about and legal pages.
 // v3: refreshed the page shell (credits footer, repo link).
 // v2: dropped cached copies of the code that still sent the unsafe `03 ef 03` command.
-const CACHE_NAME = 'macropad-studio-v4';
+const CACHE_NAME = 'macropad-studio-v5';
 
 const PRECACHE_ASSETS = [
   './',

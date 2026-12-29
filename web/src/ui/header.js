@@ -14,6 +14,7 @@ export class HeaderView {
   #btnConnect;
   #statusDot;
   #pillName;
+  #pillId;
   #btnImport;
   #btnExport;
   #fileInput;
@@ -26,6 +27,7 @@ export class HeaderView {
     this.#btnConnect = document.getElementById('btn-connect');
     this.#statusDot = document.getElementById('device-status-dot');
     this.#pillName = document.getElementById('device-pill-name');
+    this.#pillId = document.getElementById('device-pill-id');
     this.#btnImport = document.getElementById('btn-import-json');
     this.#btnExport = document.getElementById('btn-export-json');
     this.#fileInput = document.getElementById('file-import');
@@ -119,17 +121,22 @@ export class HeaderView {
 
   render(state) {
     const connected = state.device.connected;
-    const defaultLabel = `Connect USB (${DEVICE.id})`;
-    const activeLabel = state.device.label || `Connected (${DEVICE.id})`;
+    const idSuffix = ` (${DEVICE.id})`;
+    const label = connected ? state.device.label || `Connected${idSuffix}` : `Connect USB${idSuffix}`;
 
     if (this.#statusDot) {
       this.#statusDot.className = connected
-        ? 'w-2 h-2 rounded-full bg-emerald-500 status-pulse-live'
-        : 'w-2 h-2 rounded-full bg-zinc-400';
+        ? 'w-2 h-2 rounded-full flex-shrink-0 bg-emerald-500 status-pulse-live'
+        : 'w-2 h-2 rounded-full flex-shrink-0 bg-zinc-400';
     }
 
     if (this.#pillName) {
-      this.#pillName.textContent = connected ? activeLabel : defaultLabel;
+      this.#pillName.textContent = label.replace(idSuffix, '');
+    }
+
+    // The device id sits in its own element so narrow screens can drop it.
+    if (this.#pillId) {
+      this.#pillId.textContent = label.endsWith(idSuffix) ? idSuffix.trim() : '';
     }
   }
 }
