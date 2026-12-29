@@ -547,6 +547,100 @@ h2 {
 }
 
 /* ==========================================================================
+   Footer Credits (Pressable Keycap Links)
+   ========================================================================== */
+
+.credit-caps {
+  list-style: none;
+  margin: 22px auto 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+}
+
+.credit-cap {
+  --glow: 0, 113, 227;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  align-items: center;
+  width: 214px;
+  padding: 11px 16px 13px;
+  text-align: left;
+  color: #1d1d1f;
+  background: linear-gradient(180deg, #ffffff 0%, #f8f9fb 100%);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 14px;
+  box-shadow:
+    0 4px 0 #cdd3dc,
+    0 9px 14px -2px rgba(0, 0, 0, 0.14),
+    inset 0 1px 1px 0 #ffffff;
+  transition: transform 0.12s var(--ease-spring), box-shadow 0.2s ease;
+}
+
+.credit-cap-blue { --glow: 41, 151, 255; --legend: #0071e3; }
+.credit-cap-orange { --glow: 255, 149, 0; --legend: #b85c00; }
+.credit-cap-lime { --glow: 128, 204, 0; }
+
+.credit-cap-legend {
+  grid-row: span 2;
+  width: 32px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  color: var(--legend, #1d1d1f);
+}
+
+.credit-cap-legend img {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+.credit-cap-legend svg {
+  width: 22px;
+  height: 22px;
+  margin: 0 auto;
+}
+
+.credit-cap-name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.credit-cap-role {
+  font-size: 11px;
+  line-height: 1.35;
+  color: #6e6e73;
+  white-space: nowrap;
+}
+
+/* LED underglow lights up, like the pad's own keys */
+.credit-cap:focus-visible {
+  outline: 2px solid #0071e3;
+  outline-offset: 7px;
+  box-shadow: 0 4px 0 #cdd3dc, 0 4px 24px 5px rgba(var(--glow), 0.6), inset 0 1px 1px 0 #ffffff;
+}
+
+@media (hover: hover) {
+  .credit-cap:hover {
+    box-shadow: 0 4px 0 #cdd3dc, 0 4px 24px 5px rgba(var(--glow), 0.6), inset 0 1px 1px 0 #ffffff;
+  }
+}
+
+/* Pressed: the cap travels down onto its base */
+.credit-cap:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 #cdd3dc, 0 0 28px 8px rgba(var(--glow), 0.8), inset 0 2px 5px rgba(0, 0, 0, 0.12);
+}
+
+/* ==========================================================================
    macOS Pro Light Custom Dropdowns (Select Elements & Popovers)
    ========================================================================== */
 

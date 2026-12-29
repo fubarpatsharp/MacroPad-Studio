@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://macropad.fubarpatsharp.art/sitemap.xml
